@@ -7,7 +7,7 @@ early. Honors capstone project.
 
 **Project history:** [Capstone Development History and Research Journal](docs/capstone-development-history.md) is the living chronology of design decisions, experimental evidence, failed attempts, lessons learned and open research questions. It separates the November 9 frozen study from November 13 external validation and is updated as new phases are completed.
 
-## Current status
+## Current status (where we stand)
 
 **Research hardening (branch `security/malware-research-hardening`), validated on a separate
 benign-only staging deployment** (Render `0a91480`, Vercel Lab `279ad39`, as of 2026-10-26).
