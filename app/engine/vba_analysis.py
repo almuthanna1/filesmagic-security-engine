@@ -182,7 +182,7 @@ _AUTOMATIC_NAMES = {
 _AUTOMATIC_PATTERNS = [r"auto_open\w*", r"auto_close\w*", r"\w+_(documentopen|newdocument|documentbeforeclose|documentchange)"]
 # Events that ActiveX controls raise when they load, render or receive focus, without a click
 # (InkPicture Painted/Painting, WebBrowser navigation events, Frame Layout, focus events). The list
-# matches the research olevba's AUTOEXEC_KEYWORDS_REGEX cites; we keep it as our own table.
+# follows the sources cited by olevba's AUTOEXEC_KEYWORDS_REGEX; the engine maintains its own table.
 _ACTIVEX_SUFFIXES = ("painted", "painting", "gotfocus", "lostfocus", "layout", "resize", "beforenavigate2",
                      "beforescriptexecute", "documentcomplete", "downloadbegin", "downloadcomplete",
                      "filedownload", "navigatecomplete2", "navigateerror", "progresschange", "propertychange",
@@ -296,7 +296,7 @@ SENSITIVE = (INTERPRETERS + CRADLES + tuple(k for k in PROGIDS if not k.startswi
              + ("winmgmts", "win32_process", "http://", "https://", "ftp://", "\\currentversion\\run")
              + tuple(APIS) + ("exec(", "call(", "register("))
 CREATORS = {"createobject", "getobject"}
-# Fold operations whose only purpose in a constant expression is to hide the text they produce.
+# Evaluate supported constant expressions to expose text that may be concealed by obfuscation.
 HIDING = {"chr", "strreverse", "replace", "xor", "asc"}
 KEYWORDS = {"if", "elseif", "while", "do", "loop", "for", "select", "case", "call", "dim", "redim", "let", "print",
             "open", "close", "with", "end", "exit", "goto", "on", "return", "debug", "const", "public", "private",

@@ -1,3 +1,5 @@
+# Shared test isolation: use a test signing key and an in-process scanner, while dedicated
+# worker tests exercise process-level containment. Reset authorization and VBA caches per test.
 import pytest
 
 from app import auth, main, worker

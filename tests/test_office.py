@@ -439,7 +439,7 @@ def test_corrupt_ole_fails_closed():
         scan(bytes.fromhex("D0CF11E0A1B11AE1") + b"\xff" * 2000)
 
 
-# --------------------------------------------------------------------- API + YARA-X interaction
+# --------------------------------------------------------------------- API and signature-matcher interaction
 
 client = TestClient(main.app)
 

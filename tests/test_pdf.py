@@ -334,7 +334,7 @@ def test_api_launch_pdf_is_malicious_from_both_layers(monkeypatch):
 def test_api_compressed_javascript_found_only_structurally(monkeypatch):
     body = post(monkeypatch, make_pdf("/OpenAction 5 0 R", objects={5: js_action()}, compressed={1, 5}))
     assert body["verdict"] == Verdict.SUSPICIOUS
-    assert {f["scanner"] for f in body["findings"]} == {"pdf"}  # YARA-X sees no raw bytes
+    assert {f["scanner"] for f in body["findings"]} == {"pdf"}  # The raw-byte signature matcher cannot see compressed content
 
 
 def test_api_malformed_pdf_is_unable_to_scan(monkeypatch):

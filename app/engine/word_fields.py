@@ -165,7 +165,7 @@ def fields(data: bytes, part: str = "") -> list[Field]:
             if tag in ("instrText", "delInstrText") and stack and stack[-1].instruction:
                 stack[-1].pieces.append((el.text or "", bool(removed) or tag == "delInstrText"))
             el.clear()
-    for f in reversed(stack):  # ponytail: an unterminated field is read as far as it goes
+    for f in reversed(stack):  # Retain the available instruction text from unterminated fields.
         close(f)
     return out
 

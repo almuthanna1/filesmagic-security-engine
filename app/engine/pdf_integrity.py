@@ -1,4 +1,4 @@
-"""Bounded validation of PDF page-content streams for the unified research engine.
+"""Bounded validation of PDF page-content streams for the Unified Security Engine.
 
 This is an integrity/coverage check, not a renderer or a PDF validator. It only resolves page
 ``/Contents`` and decodes a small allow-list of byte filters through pypdf while the existing

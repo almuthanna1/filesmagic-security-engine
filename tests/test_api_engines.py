@@ -3,7 +3,8 @@
 Most tests run the selected engine in this process (tests/conftest.py); the ones marked
 "real worker" run it in the isolated worker subprocess, exactly as the deployed API does.
 The acceptance test replays the frozen evaluation matrix (docs/evidence/custom-engine-fp-fixes)
-through the API for both engines. If detection changes on purpose, re-freeze that evidence.
+through the Unified Security Engine API. Changes to detection require separately
+reviewed and versioned evaluation evidence.
 """
 
 import asyncio

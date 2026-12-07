@@ -1,4 +1,4 @@
-"""Chain findings and evidence correlation for the custom engine.
+"""Translate scanner evidence into findings and reconcile overlapping indicators.
 
 PdfChainScanner turns app.engine.pdf_chains into findings, one rule per kind of chain, each with
 a fixed severity (nothing is added up):
@@ -230,6 +230,7 @@ def attachment_findings(result: pdf_chains.PdfChains) -> list[Finding]:
                     evidence=items + why + accounts)]
 
 
+# Convert PDF action-chain evidence into the shared scanner finding format.
 class PdfChainScanner:
     name = NAME
 
@@ -375,6 +376,7 @@ def link_findings(result: ooxml_links.Links) -> list[Finding]:
     return found
 
 
+# Convert Office relationship activation evidence into scanner findings.
 class LinkScanner:
     name = LINKS
 
@@ -383,6 +385,7 @@ class LinkScanner:
         return None if result is None else link_findings(result)
 
 
+# Convert VBA call-path evidence into scanner findings without executing macros.
 class VbaChainScanner:
     name = VBA
 
@@ -452,8 +455,9 @@ def correlate(report: WorkerReport) -> WorkerReport:
                  + (", which examined every item behind it" if lower else ": the same evidence, counted once"))
 
     if status.get(VBA) == "completed" and REFERENCE_MACRO in rules:
-        # ponytail: never removed. Lowering it on "no call path" needs the P-code checked for VBA
-        # stomping, which olevba does only on files on disk; the worker cannot write any.
+        # Retain the macro finding even when source analysis finds no call path. Lowering it
+        # would require checking compiled VBA P-code for source replacement (VBA stomping).
+        # The available olevba check requires on-disk files, and the worker cannot write files.
         if (VBA, "ENGINE_VBA_AUTOEXEC_REACHES_CAPABILITY") in rules:
             note(VBA, f"{REFERENCE_MACRO[1]} (Office scanner) confirmed by a macro call path")
         elif (VBA, "ENGINE_VBA_NO_CALL_PATH") in rules:

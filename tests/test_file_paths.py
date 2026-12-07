@@ -1,3 +1,5 @@
+# Verify that only unambiguous local drive paths qualify for local-path classification.
+
 import pytest
 
 from app.engine.file_paths import local_drive_path

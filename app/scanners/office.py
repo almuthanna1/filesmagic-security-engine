@@ -32,7 +32,7 @@ NAME = "office"
 OLE_MAGIC = b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1"
 ZIP_MAGIC = b"PK\x03\x04"
 
-# ZIP resource limits. Uploads are at most 10 MB, so real documents stay far below these.
+# ZIP resource limits bound decompression work independently of the 25 MiB upload limit.
 MAX_ZIP_ENTRIES = 5000
 MAX_TOTAL_UNCOMPRESSED = 256 * 1024 * 1024  # declared, across all entries
 MAX_MEMBER_BYTES = 32 * 1024 * 1024  # largest single member we will read

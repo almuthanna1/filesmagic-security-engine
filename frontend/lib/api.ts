@@ -130,9 +130,10 @@ export async function sha256Hex(file: File): Promise<string> {
   return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, "0")).join("");
 }
 
-// Must match MAX_UPLOAD_BYTES in the engine (app/main.py) and lib/auth.ts.
+// Security Lab upload cap, also enforced by the Lab token route. The engine API
+// independently accepts up to 25 MiB for conversion clients.
 export const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
-// Same wording as the engine's HTTP 413 response.
+// Uses the same response format as the engine, with the Lab-specific limit.
 export const UPLOAD_TOO_LARGE = `File is too large. The maximum upload size is ${MAX_UPLOAD_BYTES / (1024 * 1024)} MB.`;
 
 async function scanToken(sha256: string, size: number): Promise<string> {
@@ -231,7 +232,7 @@ export async function engineHealth(
 // After a failed check, check again in the background so the page recovers by itself (a cold start
 // longer than the retry window, a transient outage) without a reload.
 export const RECHECK_DELAY_MS = 60_000;
-export const AUTO_RECHECKS = 10; // ponytail: about 15 minutes of re-checks, then only the Retry button
+export const AUTO_RECHECKS = 10; // Up to ten automatic rechecks, then manual retry remains available.
 
 // Reports every check through onResult; stops at the first success, after AUTO_RECHECKS failed
 // re-checks, or when the returned stop() is called (a manual retry starts a new watch).

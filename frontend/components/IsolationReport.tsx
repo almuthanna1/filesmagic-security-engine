@@ -1,5 +1,6 @@
 import styles from "./ScanResultView.module.css";
 
+// Report the worker's recorded control checks, not a guarantee of complete isolation.
 const FIELDS = [
   "network_verified",
   "net_interfaces_safe",

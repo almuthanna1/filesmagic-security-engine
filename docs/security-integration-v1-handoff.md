@@ -1,5 +1,9 @@
 # Handoff: integrating the Security Engine into FilesMagic (contract v1)
 
+> **Historical handoff:** The branch, scanner roster and upload limits below describe the
+> integration at the time of this handoff. See [Current implementation](current-implementation.md)
+> for checked-in values before adapting a deployment or integration.
+
 **For:** the developer of `almuthanna1/filesmagic-engine` (Conversion Engine) and `almuthanna1/filesmagic`
 (website). **Contract:** [security-integration-v1.md](security-integration-v1.md) is authoritative; this file
 says what to build against it. **Security Engine build:** branch `feature/production-scan-integration-v1`,

@@ -1,3 +1,5 @@
+# Verify that evaluation verdicts distinguish individual scanner results from aggregate results.
+
 from app.models import Finding, ScannerStatus, Severity, WorkerReport
 from evaluation.cases import verdicts
 

@@ -1,4 +1,4 @@
-"""Contract every scanner (YARA-X, Office analysis, PDF analysis) implements."""
+"""Shared interface for every scanner in the Unified Security Engine."""
 
 from typing import Protocol
 
@@ -16,7 +16,7 @@ class ScanError(RuntimeError):
       - any other ``__cause__``         -> a possible scanner bug (unexpected)
 
     Keeping the malformed-input causes here, next to the scanner that knows them, is what lets a
-    new scanner (e.g. the planned custom detector) be classified correctly without editing the
+    new scanner be classified correctly without editing the
     worker. A plain exception that is not a ScanError is always treated as unexpected.
     """
 

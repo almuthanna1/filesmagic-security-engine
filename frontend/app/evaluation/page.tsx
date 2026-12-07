@@ -18,8 +18,9 @@ import { csvCell, download } from "@/lib/history";
 import styles from "../page.module.css";
 import table from "@/components/ScanResultView.module.css";
 
-// Records hold scan RESULTS only (hashes, findings, metadata), never file contents. They stay in
-// this browser's localStorage until exported or cleared; nothing is sent to any third party.
+// Evaluation records store scan metadata and findings in browser localStorage, not the
+// original uploaded file. Findings can include document excerpts or VBA source; treat
+// exported records as potentially sensitive.
 const STORAGE_KEY = "fm-evaluation-records-v1";
 
 type Expected = "MALICIOUS" | "BENIGN";
@@ -112,7 +113,7 @@ const CSV_COLUMNS: [string, (r: EvaluationRecord) => string | number | boolean |
   ["scanner_versions", (r) => Object.entries(r.versions ?? {}).filter(([k]) => !["engine", "ruleset_sha256"].includes(k)).map(([k, v]) => `${k}=${v}`).join(";")],
 ];
 
-// Records as a tiny external store over localStorage. `cache` is this tab's latest JSON and the
+// Browser-local storage adapter for evaluation records. `cache` holds this tab's latest JSON and is the
 // fallback when storage is unavailable (private mode, quota).
 let cache: string | null = null;
 const listeners = new Set<() => void>();
