@@ -8,8 +8,8 @@ import { ApiError, ENGINE_LABELS, scanFile, watchEngineHealth, type HealthResult
 import { addRecords, toRecord } from "@/lib/history";
 import styles from "./page.module.css";
 
-// The Lab runs the only engine there is: the Unified Security Engine. The retired reference engine's
-// results survive only in preserved evaluation artifacts and older browser history.
+// The Lab uses the Unified Security Engine. Historical reference-engine results remain
+// available in preserved evaluation artifacts and existing browser history.
 export default function SecurityLabPage() {
   const [file, setFile] = useState<File | null>(null);
   const [health, setHealth] = useState<HealthResult | undefined>(undefined);

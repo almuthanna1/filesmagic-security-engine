@@ -165,8 +165,8 @@ def failure_rows(lab: str, api: str, health: dict) -> list[dict]:
     status, issued = token(lab, oversized)
     rows.append({"case": "oversized-token", "engine": "-", "result": {"http": status, "detail": issued.get("detail")},
                  "problems": [] if status == 413 else [f"token route answered {status} for an oversized file"]})
-    # The engine refuses on Content-Length and closes the connection, so send only the headers and
-    # read the answer before any body byte (a client still sending 10 MB would see a reset instead).
+    # Send headers first to observe an early Content-Length rejection without streaming the body.
+    # This fixture uses the historical 10 MiB Lab limit; the current API cap is 25 MiB.
     status, issued = token(lab, b"x")
     offered = health.get("engines") or ["unified"]
     url, auth = f"{api}/scan?engine={offered[0]}", {"Authorization": f"Bearer {issued.get('token', '')}", "Origin": lab}

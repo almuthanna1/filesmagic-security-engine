@@ -1,7 +1,7 @@
 """Scan authorization: short-lived, single-use, file-bound tokens.
 
-The Security Lab (Vercel) signs a token server-side, after the admin has logged in, for
-one specific file (its SHA-256 and size). The browser then uploads that file directly to
+The passwordless Security Lab (Vercel) signs a token server-side for
+one specific file, identified by its SHA-256 hash and size. The browser then uploads that file directly to
 this API with `Authorization: Bearer <token>`. Tokens are Ed25519-signed, so this service
 only holds the PUBLIC key: nothing stored here (or readable by a compromised scan
 worker) can mint new tokens.
@@ -68,9 +68,9 @@ def distinct_issuer_keys() -> bool:
         return True
     return PUBLIC_KEY.public_bytes_raw() != CONVERSION_PUBLIC_KEY.public_bytes_raw()
 
-# ponytail: in-memory state, correct for a single API instance. With several instances,
-# a token could be replayed once per instance and failure counts are per instance; move
-# both to a shared store (e.g. Redis) before scaling out.
+# In-memory authorization state supports one API instance. With multiple instances,
+# replay protection and failed-request counts would apply independently on each instance.
+# Use a shared state store (such as Redis) before scaling horizontally.
 _used_tokens: dict[str, float] = {}  # jti -> exp
 _failures: dict[str, deque] = defaultdict(deque)
 

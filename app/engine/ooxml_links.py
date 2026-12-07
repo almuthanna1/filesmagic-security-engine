@@ -115,7 +115,7 @@ def reference_targets(data: bytes) -> dict[str, list[ReferenceTarget]] | None:
                         found.setdefault(verdict[2], []).append(
                             ReferenceTarget(info.filename.lower(), el.get("Id", ""), rel_type, target))
             return found
-    except Exception:  # ponytail: any doubt means "not established"; the Office scanner reports its own failure
+    except Exception:  # Unverified relationships cannot establish evidence; Office reports its own failures.
         return None
 
 

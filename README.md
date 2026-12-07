@@ -7,35 +7,32 @@ early. Honors capstone project.
 
 **Project history:** [Capstone Development History and Research Journal](docs/capstone-development-history.md) is the living chronology of design decisions, experimental evidence, failed attempts, lessons learned and open research questions. It separates the November 9 frozen study from November 13 external validation and is updated as new phases are completed.
 
-## Current status (where we stand)
+## Current implementation
 
-**Research hardening (branch `security/malware-research-hardening`), validated on a separate
-benign-only staging deployment** (Render `0a91480`, Vercel Lab `279ad39`, as of 2026-10-26).
-Not production-ready: detection quality has not been evaluated against independently labelled
-samples, and genuine-malware work is blocked pending approvals. Current evidence and status:
-[docs/capstone-evidence-package.md](docs/capstone-evidence-package.md). The original
-production deployment and `main` are unchanged by this branch.
+The Unified Security Engine is the supported scan engine in this repository. It
+performs static analysis before conversion without executing document content.
+The earlier reference runtime was retired; its results remain available as
+historical research evidence.
 
-What exists:
+- FastAPI service with `GET /health` for readiness and `POST /scan` for analysis.
+- Nine scanners covering byte signatures, Office and PDF structures, PDF syntax
+  and integrity, VBA call paths, external Office links, Word fields, and other
+  structural indicators.
+- A deterministic verdict policy and separate conversion-authorization policy.
+- Short-lived, single-use Ed25519 tokens bound to a file's SHA-256 and size;
+  the Lab and Conversion Engine use separate signing keys.
+- Signed scan receipts for eligible conversion requests.
+- A 25 MiB engine API input limit; the browser-based Security Lab retains a
+  separate 10 MiB limit.
+- Per-scan worker processes with resource and isolation checks.
+- Next.js Security Lab, browser-local scan history, and evaluation exports.
+- Automated synthetic tests and an offline research evaluation harness.
 
-- FastAPI service with `GET /health` and `POST /scan`
-- Shared models (`app/models.py`): `Verdict`, `Severity`, `Finding`, `ScanResult`
-- Scanner contract (`app/scanners/base.py`) that future scanners implement
-- Deterministic decision engine (`app/decision/`) that combines findings into a verdict
-- Security Lab web interface (`frontend/`) for uploading test files to `POST /scan`
-- Deployment configuration: `Dockerfile` and `render.yaml` (API on Render), `frontend/` on Vercel
-- Signature matcher (`app/engine/signatures.py`, our own) with a small curated rule set
-  (`app/engine/signature_rules.py`); it replaced YARA-X (docs/custom-detection-rebuild)
-- Office scanner (`app/scanners/office.py`): structural analysis of OLE and OOXML documents
-- PDF scanner (`app/scanners/pdf.py`): structural analysis of PDF documents
-- 10 MB upload limit on `POST /scan`
-- Scan authorization: short-lived, single-use, file-bound Ed25519 tokens issued by the passwordless research Lab (`app/auth.py`); token issuance has only a best-effort in-memory throttle
-- Per-scan isolated worker process with resource limits (`app/worker.py`)
-- Malware Evaluation workflow in the Security Lab (`/evaluation`) with CSV/JSON export
-
-Readiness for real malicious samples: **BLOCKED**, see
-[docs/malware-research-readiness.md](docs/malware-research-readiness.md).
-- pytest suite
+This describes the checked-in implementation, not the currently deployed build.
+Live readiness depends on deployment configuration, isolation and receipt keys.
+See [the documentation index](docs/README.md) for architecture, integration,
+research evidence and limitations. Genuine-malware testing must follow the
+applicable [sample-handling procedure](docs/malware-sample-handling-procedure.md).
 
 ## Security architecture
 
@@ -66,8 +63,8 @@ The layers complement each other:
 - **Decision engine**: combines all explainable findings into one verdict.
 
 **What this is not:** these layers are **not** an antivirus and do not provide
-complete malware coverage. `SAFE` means "every configured scanner ran and
-found no known indicator", not "proven harmless". Detection effectiveness (precision,
+complete malware coverage. `SAFE` means "at least one applicable scanner completed, coverage was complete,
+no scanner failed, and no finding above INFO was reported", not "proven harmless". Detection effectiveness (precision,
 recall, F1, false positives) and cost (latency, CPU, memory) will be measured
 empirically against independently labelled benign and malicious datasets.
 
@@ -83,8 +80,25 @@ It returns a list of findings (empty means nothing was found), returns `None` if
 file is not a format it handles (e.g. the Office scanner given a PDF), or raises an
 exception if it could not analyse the file. Not-applicable scanners count neither
 as analysis nor as failure; a file that **no** scanner handles is `UNABLE_TO_SCAN`. Scanners are registered in `SCANNERS` in
-`app/scanners/__init__.py`. `POST /scan` runs every registered scanner and passes
+`app/engine/__init__.py`. `POST /scan` runs every registered scanner and passes
 the combined findings to `decide()`.
+
+### Unified scanner roster
+
+| Scanner | Purpose |
+| --- | --- |
+| `signatures` | Matches known risk patterns in raw file bytes. |
+| `office` | Inspects Office containers, macros, links and embedded objects. |
+| `pdf` | Inspects PDF structure and active content. |
+| `custom` | Examines PDF syntax and OOXML package structure independently. |
+| `pdf-chains` | Traces PDF action paths and their triggers. |
+| `pdf-integrity` | Checks PDF cross-reference and object integrity. |
+| `vba-chains` | Traces possible or demonstrated paths from macro entry points. |
+| `ooxml-links` | Examines external Office relationships and how they are used. |
+| `word-fields` | Inspects Word field instructions, including nested fields. |
+
+Evidence correlation follows scanning to avoid counting overlapping findings as
+independent evidence and to retain uncertainty when coverage is incomplete.
 
 ### Signature matcher
 
@@ -128,12 +142,12 @@ Identifies the format from content, never the file extension:
 
 | Check | How | Severity |
 |-------|-----|----------|
-| VBA/XLM macro project present | olevba | LOW |
-| VBA project storage that cannot be parsed | olevba | LOW |
-| Macro auto-execution entry point (`AutoOpen`, `Document_Open`, …) | olevba | MEDIUM |
-| Macro can run commands, download files, inject code; VBA stomping | olevba | MEDIUM |
-| Other suspicious macro keywords / encoded strings | olevba | LOW |
-| Auto-execution **and** command execution/download | olevba | HIGH |
+| VBA/XLM macro project present | VBA extraction and project inspection | LOW |
+| VBA project storage that cannot be parsed | Office project inspection | LOW |
+| Macro auto-execution entry point (`AutoOpen`, `Document_Open`, …) | VBA source analysis | MEDIUM |
+| Macro can run commands, download files or inject code | VBA source analysis | MEDIUM |
+| Other suspicious macro capabilities or encoded strings | VBA source analysis | LOW |
+| Auto-execution and dangerous capability present | VBA source analysis; call-path evidence evaluated separately | HIGH |
 | Excel 4.0 (XLM) macro sheets | OOXML parts | MEDIUM |
 | External relationship loaded on open (`attachedTemplate`, `oleObject`, `frame`, `subDocument`) | `.rels` XML | MEDIUM |
 | External target with a handler scheme (`mhtml:`, `ms-*:`, `search-ms:`, trailing `!`) | `.rels` XML | HIGH |
@@ -161,8 +175,11 @@ the Office result a failure (`UNABLE_TO_SCAN` unless other evidence exists).
 
 Limitations: DDE in legacy `.doc`/`.xls` binary formats, QUOTE-obfuscated or nested
 DDE fields, ActiveX in legacy OLE files, macros inside embedded documents (embedded
-packages are not scanned recursively) and RTF documents (YARA-X only) are not
-covered. The macro analysis relies on olevba's keyword heuristics.
+packages are not scanned recursively) and RTF documents (signature matching only) are not
+covered by the Office scanner alone. Dedicated Word-field and VBA-chain scanners
+provide additional analysis. Macro source is extracted using oletools; detection
+uses the engine's own static analysis. Compiled VBA P-code is not inspected for
+VBA stomping.
 
 ### PDF scanner
 
@@ -213,10 +230,10 @@ legitimate Acrobat forms use JavaScript and will be `SUSPICIOUS`.
 
 | Verdict | Meaning |
 |---------|---------|
-| `SAFE` | Every configured scanner analysed the file and found nothing above `INFO` |
+| `SAFE` | At least one applicable scanner completed, coverage was complete, no scanner failed, and no finding exceeded `INFO` |
 | `SUSPICIOUS` | At least one `LOW` or `MEDIUM` finding, and no `HIGH`/`CRITICAL` finding |
 | `MALICIOUS` | At least one `HIGH` or `CRITICAL` finding |
-| `UNABLE_TO_SCAN` | No scanner handles the file, or a scanner failed, and no finding of `LOW` or higher was produced |
+| `UNABLE_TO_SCAN` | No scanner handles the file, a scanner failed, or coverage is incomplete, with no finding of `LOW` or higher |
 
 Evidence takes priority over failures: if one scanner crashes and another reports a
 `HIGH` finding, the verdict is still `MALICIOUS`.
@@ -280,7 +297,7 @@ contents never pass through Vercel.
 credentials; these tokens are not user authentication. The token route has only a
 best-effort per-IP, per-function-instance limit (12 issued per 15 minutes), which
 is not a shared distributed abuse control. The Render service still enforces its
-10 MiB upload cap, scan concurrency, token replay checks and isolation. Never
+25 MiB API upload cap, scan concurrency, token replay checks and isolation. Never
 submit genuine malware or confidential data to hosted staging; use the authorized
 offline VM for any approved malicious-document work. The token is checked before any body byte is read, and
 20 failed attempts per minute from one address make further requests from it HTTP 429. If
@@ -339,9 +356,9 @@ container as the API. See [docs/malware-research-readiness.md](docs/malware-rese
 (not the public FilesMagic site). Upload a file, scan it, and inspect the verdict and
 findings exactly as the engine returned them. It is a Next.js + TypeScript app.
 
-It will eventually be deployed so the isolated Ubuntu VM can open it in a browser and
-upload controlled test files. Scans show whatever the engine returns, currently the
-YARA-X verdict.
+The Lab displays the Unified Security Engine verdict, findings, coverage, scanner
+status and isolation information. Hosted Lab testing is limited to benign or inert
+synthetic files; genuine-malware evaluation uses the approved offline procedure.
 
 **Prerequisites:** Node.js 20.9+ (developed on Node 24) and npm.
 
@@ -357,16 +374,20 @@ cp .env.example .env.local   # Windows PowerShell: Copy-Item .env.example .env.l
 |----------|---------|-------------|
 | `NEXT_PUBLIC_SECURITY_ENGINE_URL` | Base URL of the Security Engine API. Inlined at build time, so rebuild after changing it. | `http://localhost:8000` |
 | `LAB_SCAN_TOKEN_PRIVATE_KEY` | Server-only token signing, no login (see "Access control"). | generated locally |
-| `LAB_SCAN_TOKENS_PER_WINDOW` | Optional: tokens per client per 15 minutes (default 12). A comparison uses two. Raise it only for local test runs. | e.g. `500` |
+| `LAB_SCAN_TOKENS_PER_WINDOW` | Optional: tokens per client per 15 minutes (default 12). Raise it only for local test runs. | e.g. `500` |
 
-Pages: `/` (scanner: choose the **Original Engine**, the **Custom Unified Engine**, or **Compare both**,
-which scans the file with each engine one after the other and shows verdict differences, retained,
-added and superseded findings, correlation explanations, latency and incomplete-analysis warnings),
-`/history` (every scan's engine, commit, file hash, verdict, findings and timing; export as CSV or
-JSON; results only, never file contents) and `/evaluation` (Malware Evaluation: record each sample's
-source dataset and independently verified classification next to the observed verdict,
-findings, scanner status, versions, duration and isolation; export as CSV or JSON). Records
-hold results only, never file contents, and stay in the browser's localStorage.
+Pages:
+
+- `/`: scan with the Unified Security Engine and inspect findings, verdict,
+  coverage, timing and isolation.
+- `/history`: review stored results and export CSV or JSON. The VBA source-preview
+  finding is redacted, but other findings may include document excerpts.
+- `/evaluation`: record independent sample classifications alongside observed
+  results and export evaluation records. Findings may include VBA source or other
+  document excerpts.
+
+Records are stored in browser localStorage, not as copies of the original uploaded
+file. Treat findings and exports as potentially sensitive.
 
 Never commit `.env.local` or any real `.env` file.
 
@@ -403,8 +424,11 @@ python -m evaluation.lab_acceptance --lab http://localhost:3000 --api http://loc
 ```
 
 It requests a token from the Lab, uploads each fixture of `evaluation.cases` to `/scan` with the
-Lab's `Origin` for both engines, and compares verdicts, rules and scanner statuses with the frozen
+Lab's `Origin` for the unified engine, and compares verdicts, rules and scanner statuses with the frozen
 evaluation; it also checks oversized uploads, an unknown engine and an invalid token.
+The existing HTTP acceptance script still constructs its oversized fixture from
+the historical 10 MiB limit. Its API-size assertion needs a separate test update
+for the current 25 MiB limit; the script is unchanged here.
 
 ## Running tests
 
@@ -423,14 +447,15 @@ does not replace keeping samples out of this repository entirely. The tests use 
 tiny synthetic byte strings that contain a rule's structural markers (e.g. `%PDF-`
 and `/Launch`); they are not malware.
 
-`POST /scan` rejects files over **10 MB** with HTTP 413: early from the declared
+`POST /scan` rejects files over **25 MiB** with HTTP 413: early from the declared
 `Content-Length`, and exactly while streaming the body into memory (chunked uploads
 included; nothing is spooled to disk). An upload that takes over 60 s gets HTTP 408, and
 only `SECURITY_ENGINE_MAX_CONCURRENT_SCANS` scans run at once (HTTP 429 beyond).
 
 ## Deployment
 
-Deployment is configured but **not yet performed**.
+The configuration below describes the intended deployment architecture. Verify the
+actual deployed commit and readiness independently before relying on the service.
 
 ```
 Isolated Ubuntu VM (browser)
@@ -442,7 +467,7 @@ Vercel ─ Security Lab (Next.js, frontend/)
 Render ─ Security Engine API (FastAPI, Docker)
         │
         ▼
-isolated worker process per scan: YARA-X + Office + PDF analysis
+isolated worker process per scan: nine unified scanners and evidence correlation
 ```
 
 ### Backend on Render
@@ -455,18 +480,18 @@ isolated worker process per scan: YARA-X + Office + PDF analysis
   choose one when creating the service (Render's default if none is chosen is the
   paid `0.5c-512mb`).
 
-`GET /health` returns `{"status": "ok", ..., "scanners_registered": 3, "scanners_ready": 3}`.
+`GET /health` returns `{"status": "ok", ..., "scanners_registered": 9, "scanners_ready": 9}`.
 `status` means the API process is up; `scanners_ready` counts scanners that loaded
-(e.g. YARA-X rules compiled). If it is lower than `scanners_registered`, scans are
+(e.g. signature rules validated). If it is lower than `scanners_registered`, scans are
 `UNABLE_TO_SCAN`.
 
-Measured locally (Windows, Python 3.14, not on Render): the API process with all
-three scanners loaded uses about 71 MiB. Typical Office and PDF scans take
+Historical measurement from the earlier three-scanner implementation (Windows,
+Python 3.14, not on Render): the API process used about 71 MiB. Typical Office and PDF scans take
 milliseconds; a document with 28 MB of uncompressed XML took about 0.25 s, a PDF with
 3000 links about 0.3 s, and a PDF made of tens of thousands of tiny objects about
 0.36 s per 10,000 objects (so a pathological 10 MB PDF hits the object limit and
-fails closed after a few seconds). This suggests the free 512 MB instance is enough,
-but it must be benchmarked on Render.
+fails closed after a few seconds). These historical measurements should not be interpreted as current nine-scanner
+capacity evidence; consult the versioned benchmark records.
 
 ### Frontend on Vercel
 
@@ -518,14 +543,14 @@ First deployment from scratch (also generate and set the access-control variable
 
 ```bash
 curl https://<service>.onrender.com/health
-# {"status":"ok","service":"filesmagic-security-engine","scanners_registered":3,"scanners_ready":3}
+# {"status":"ok","service":"filesmagic-security-engine","scanners_registered":9,"scanners_ready":9}
 ```
 
 Then upload a **benign** file (e.g. a small `.txt`) through the deployed Security Lab:
 
 - the backend receives it (visible in Render logs),
 - the verdict is `SAFE` with no findings, and the message says this is not a guarantee,
-- a file over 10 MB is rejected with "File is too large".
+- the Lab rejects files over 10 MiB; the API independently rejects files over 25 MiB.
 
 On the free instance type the service sleeps when idle; the first request after a pause can
 take up to a minute, and the Security Lab may report the API as unreachable until it

@@ -1,5 +1,5 @@
-// Scan history of the Security Lab: results only (engine, commit, file hash, verdict, findings,
-// timing), never file contents. Kept in this browser's localStorage until exported or cleared.
+// Security Lab scan history stores result metadata and findings in browser localStorage,
+// not the original uploaded file. Findings may contain excerpts from the inspected document.
 
 import { useMemo, useSyncExternalStore } from "react";
 import type { CoverageIssue, Finding, RecordedEngine, ScanResult, ScannerStatus, Verdict } from "./api";
@@ -49,8 +49,8 @@ export function toRecord(r: ScanResult, mode: HistoryRecord["mode"]): HistoryRec
     coverage_complete: r.coverage_complete,
     coverage_issues: r.coverage_issues,
     duration_ms: r.duration_ms,
-    // Do not persist VBA contents or quoted literals from the uploaded document.
-    // Show source only in the immediate scan view; history stores a presence marker.
+    // Redact the VBA source-preview finding from history. Other findings remain unchanged
+    // and may contain evidence excerpts; the immediate scan view retains the source preview.
     findings: r.findings.map((f) => f.rule_id === "ENGINE_VBA_SOURCE"
       ? { ...f, description: "VBA source extracted; source previews are not saved to history.", evidence: [] }
       : f),
@@ -63,7 +63,7 @@ export function toRecord(r: ScanResult, mode: HistoryRecord["mode"]): HistoryRec
   };
 }
 
-// A tiny external store over localStorage. `cache` is this tab's latest JSON and the fallback
+// A browser-local storage adapter. `cache` holds this tab's latest JSON and is the fallback
 // when storage is unavailable (private mode, quota).
 let cache: string | null = null;
 const listeners = new Set<() => void>();

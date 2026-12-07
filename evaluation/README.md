@@ -4,7 +4,7 @@ This directory holds the evaluation design and the offline harness used to measu
 the engine against independently labelled benign and malicious documents. The goal
 is to answer one question with evidence:
 
-> Can a lightweight, format-aware document scanner (YARA-X + Office + PDF structural
+> Can a lightweight, format-aware document scanner (signature matching, Office and PDF structural
 > analysis) provide useful detection within a 512 MB / 0.1 CPU cloud budget (Render Free), and
 > at what false-positive cost?
 
@@ -18,7 +18,7 @@ isolated evaluation VM, outside the repository checkout, and never leave it.
 
 The system under test is the engine's `/scan` code path, called **in process** inside
 the evaluation VM (`evaluate.py` uses FastAPI's TestClient: same scanners, decision
-engine and 10 MB upload limit as production, no network). Only the HTTP layer is in
+engine and configured API upload limit (currently 25 MiB), no network). Only the HTTP layer is in
 process: since the hardening work, `/scan` parses every sample in a **separate worker
 process** (`app/worker.py`), so durations include worker start-up. The public Render service
 is never used for malicious samples; it is for benign/synthetic validation only.
@@ -45,7 +45,7 @@ which sends no isolation report.
 Per sample the harness records:
 
 - the verdict (`SAFE`, `SUSPICIOUS`, `MALICIOUS`, `UNABLE_TO_SCAN`), or `REJECTED` (HTTP 413, over
-  10 MB), `ERROR` (any other failure; only the exception type is kept), `SKIPPED` (duplicate or
+  the configured API limit), `ERROR` (any other failure; only the exception type is kept), `SKIPPED` (duplicate or
   `EXCLUDED`), or `NOT_RUN`;
 - the rule IDs, scanners and maximum severity of the findings;
 - the engine's message, which is composed from counts and never contains document text;
@@ -133,8 +133,8 @@ Rule hit counts on benign files drive the false-positive analysis.
 
 Scope is documents FilesMagic converts: PDF, OOXML (DOCX/XLSX/PPTX and macro-enabled
 variants) and legacy OLE (DOC/XLS/PPT). Executables and archives are out of scope
-and are not used to inflate counts. All samples must be ≤ 10 MB (larger files are
-`REJECTED` by design and would only measure the size limit).
+and are not used to inflate counts. The original study restricted samples to 10 MB. Preserve that restriction when
+reproducing its results; uploads above the current 25 MiB API limit are rejected.
 
 Sample sizes, from the Wilson interval widths:
 

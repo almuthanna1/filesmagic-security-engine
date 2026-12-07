@@ -33,8 +33,9 @@ from app.scanners.custom.errors import CustomScanError
 
 MAX_ENTRIES = 5000  # ZIP entries; real documents have tens to a few hundred
 MAX_RELATIONSHIPS = 100_000  # a worksheet with tens of thousands of hyperlinks is benign
-# ponytail: 16 MiB holds ~100k relationships (~160 bytes each); measured ~0.35 s and ~58 MiB peak at
-# that ceiling on a Windows dev laptop. Recalibrate on the Linux VM with the benign corpus.
+# A 16 MiB XML part accommodates about 100,000 relationships (roughly 160 bytes each).
+# At that limit, Windows development measurements were about 0.35 s and 58 MiB peak memory.
+# Reassess against the benign corpus on the Linux VM.
 MAX_XML_PART_BYTES = 16 * 1024 * 1024  # [Content_Types].xml or one relationship part, decompressed
 MAX_PART_BYTES = 32 * 1024 * 1024  # any other part read for analysis, decompressed
 MAX_READ_BYTES = 64 * 1024 * 1024  # everything decompressed for one document

@@ -1,3 +1,5 @@
+# HTTP entry point: validates scan requests, dispatches isolated workers, and returns
+# findings, verdicts and (for eligible conversion requests) signed receipts.
 import asyncio
 import hashlib
 import logging
@@ -31,7 +33,7 @@ DEFAULT_CORS_ORIGINS = "http://localhost:3000,http://127.0.0.1:3000"
 MAX_UPLOAD_BYTES = worker.MAX_INPUT_BYTES
 UPLOAD_TOO_LARGE = f"File is too large. The maximum upload size is {MAX_UPLOAD_BYTES // (1024 * 1024)} MB."
 UPLOAD_TIMEOUT_SECONDS = 60
-# Scans running at once (each one is a worker process holding up to 10 MB of input).
+# Limits concurrent scans; each isolated worker can hold up to 25 MiB of input.
 MAX_CONCURRENT_SCANS = int(os.environ.get("SECURITY_ENGINE_MAX_CONCURRENT_SCANS", "1"))
 
 # Default runner: one isolated worker process per scan. Tests swap in an in-process runner.

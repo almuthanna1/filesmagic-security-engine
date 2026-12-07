@@ -34,7 +34,7 @@ jobs:
           cache: pip
       - name: Allow unprivileged user namespaces (this ephemeral runner only)
         # Ubuntu 24.04 blocks them through AppArmor by default. Relaxing that one switch on the
-        # throwaway runner lets the worker's network-namespace control be tested. It is never
+        # temporary CI runner lets the worker's network-namespace control be tested. It is never
         # done on Render; whether Render allows namespaces must be checked there separately.
         run: |
           if [ "$(sysctl -n kernel.apparmor_restrict_unprivileged_userns 2>/dev/null)" = "1" ]; then
@@ -51,7 +51,7 @@ jobs:
       - name: Linux isolation tests with the kernel's tunl0 fallback device (as on Render)
         # With the ipip module loaded, the kernel adds an inert tunl0 to every new network
         # namespace, which is what the Render staging host does (Phase C7B). This reruns the
-        # Linux suite against that state on the throwaway runner; never done on Render.
+        # Linux suite against that state on the temporary CI runner; never done on Render.
         env:
           FM_EXPECT_FALLBACK_TUNNEL: "1"
         run: |

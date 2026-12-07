@@ -1,3 +1,4 @@
+# Core API and verdict tests: verify scanner readiness, findings and fail-closed behavior.
 import pytest
 from fastapi.testclient import TestClient
 

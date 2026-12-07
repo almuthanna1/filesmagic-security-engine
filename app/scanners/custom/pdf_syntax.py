@@ -48,9 +48,10 @@ from app.scanners.custom.errors import CustomScanError
 MAX_STREAMS = 50_000
 MAX_ESCAPED_NAMES = 50_000  # names with #-escapes kept; a benign document has a few hundred at most
 MAX_STREAM_BYTES = 20 * 1024 * 1024  # decoded bytes per object stream
-# ponytail: measured worst case (32 MiB of nested strings) ~3.6 s of the worker's 20 s CPU budget on
-# a Windows dev laptop; object streams hold objects only, not page content, so benign totals are a
-# few MB. Recalibrate on the Linux VM if a benign corpus ever hits this limit.
+# A measured worst case (32 MiB of nested strings) used about 3.6 s of the 20 s worker CPU
+# budget on a Windows development laptop. Object streams contain objects, not page content;
+# benign totals are typically a few MiB. Reassess against the benign corpus on the Linux VM
+# if legitimate documents reach this limit.
 MAX_DECODED_BYTES = 32 * 1024 * 1024  # decoded bytes per document
 INFLATE_CHUNK = 64 * 1024
 
@@ -67,9 +68,9 @@ _FLAT_STRING = rb"(?:[^()\\]|\\[\s\S])*"  # string content without nested parent
 
 
 def _token_pattern(name: bytes, skip: bytes) -> re.Pattern:
-    # ponytail: one alternation does the lexing in C. `skip` swallows whole runs of syntax that
-    # needs no Python attention (one iteration per run instead of per token); what is left is
-    # rare: escaped names, comments, strings with '#' or nesting, the stream keyword. Deeper
+    # The compiled regular expression handles lexical analysis in C. `skip` consumes contiguous
+    # syntax that requires no Python processing, reducing iterations to runs rather than tokens.
+    # Escaped names, comments, strings with "#" or nesting, and stream keywords are handled separately. Deeper
     # nesting falls back to _string_end. Every alternative starts with a distinct character, so
     # backtracking stays linear. The run is possessive (++, Python 3.11+): with a plain "+" the
     # engine keeps backtracking state per repetition, measured at >3 GiB for 19 MB of strings.

@@ -452,8 +452,9 @@ def correlate(report: WorkerReport) -> WorkerReport:
                  + (", which examined every item behind it" if lower else ": the same evidence, counted once"))
 
     if status.get(VBA) == "completed" and REFERENCE_MACRO in rules:
-        # ponytail: never removed. Lowering it on "no call path" needs the P-code checked for VBA
-        # stomping, which olevba does only on files on disk; the worker cannot write any.
+        # Retain the macro finding even when source analysis finds no call path. Lowering it
+        # would require checking compiled VBA P-code for source replacement (VBA stomping).
+        # The available olevba check requires on-disk files, and the worker cannot write files.
         if (VBA, "ENGINE_VBA_AUTOEXEC_REACHES_CAPABILITY") in rules:
             note(VBA, f"{REFERENCE_MACRO[1]} (Office scanner) confirmed by a macro call path")
         elif (VBA, "ENGINE_VBA_NO_CALL_PATH") in rules:

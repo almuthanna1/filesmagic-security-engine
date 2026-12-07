@@ -35,7 +35,8 @@ def rules(report: WorkerReport) -> set[str]:
     ("3-pdf-escaped-openaction-js", "SUSPICIOUS", {"ENGINE_PDF_AUTO_CHAIN_SCRIPT", "CUSTOM_PDF_OBFUSCATED_ACTIVE_NAME"},
      {"PDF_AUTO_JAVASCRIPT"}),
     # The reference engine says MALICIOUS here: an automatic script plus an attachment it never uses.
-    # The two LOW attachment findings (PDF scanner, YARA-X) are one attachment: merged, still LOW.
+    # Two LOW findings from PDF analysis and signature matching describe the same attachment;
+    # merge them without changing severity.
     ("5a-pdf-auto-js-unrelated-attachment", "SUSPICIOUS", {"ENGINE_PDF_AUTO_CHAIN_SCRIPT", "ENGINE_PDF_ATTACHMENTS_UNVERIFIED"},
      {"PDF_AUTO_JAVASCRIPT_WITH_PAYLOAD", "ENGINE_PDF_AUTO_CHAIN_DELIVERS_ATTACHMENT", "PDF_EMBEDDED_FILE"}),
     ("5b-pdf-auto-js-exports-attachment", "MALICIOUS", {"ENGINE_PDF_AUTO_CHAIN_DELIVERS_ATTACHMENT"},
