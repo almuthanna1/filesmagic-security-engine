@@ -2,9 +2,9 @@
 
 The passwordless Security Lab (Vercel) signs a token server-side for
 one specific file, identified by its SHA-256 hash and size. The browser then uploads that file directly to
-this API with `Authorization: Bearer <token>`. Tokens are Ed25519-signed, so this service
-only holds the PUBLIC key: nothing stored here (or readable by a compromised scan
-worker) can mint new tokens.
+this API with `Authorization: Bearer <token>`. Tokens are Ed25519-signed. This service holds only the
+public verification keys for scan tokens, not the issuers' private signing keys.
+Receipt signing uses a separate key, managed by app/receipts.py.
 
 Token format: base64url(JSON claims) "." base64url(Ed25519 signature over the JSON bytes)
 Claims: aud, iat, exp, jti, sha256, size.

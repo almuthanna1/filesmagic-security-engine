@@ -2,8 +2,7 @@ import Breakable from "@/components/Breakable";
 import type { Finding } from "@/lib/api";
 import styles from "./ScanResultView.module.css";
 
-// The custom engine's structured evidence, grouped by what it explains. Shows only groups that
-// have findings, so a result from the original engine renders nothing here.
+// Group the reported evidence by analysis type. Display only groups with matching findings.
 const GROUPS: { title: string; note: string; match: (f: Finding) => boolean }[] = [
   { title: "Correlation explanations", note: "How the unified engine reconciled the original scanners' findings.",
     match: (f) => f.rule_id === "ENGINE_CORRELATION" },

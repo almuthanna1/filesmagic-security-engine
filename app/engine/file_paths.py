@@ -1,4 +1,4 @@
-"""Does an Office relationship target name a local drive path? (custom engine)
+"""Classify local drive paths in Office relationship targets.
 
 The Office scanner gives every file: target OFFICE_EXTERNAL_NETWORK_PATH, because a UNC path or a
 file URI with a host makes Windows contact that host and can send the user's credentials. A drive

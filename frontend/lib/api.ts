@@ -232,7 +232,7 @@ export async function engineHealth(
 // After a failed check, check again in the background so the page recovers by itself (a cold start
 // longer than the retry window, a transient outage) without a reload.
 export const RECHECK_DELAY_MS = 60_000;
-export const AUTO_RECHECKS = 10; // About 15 minutes of background checks; manual retry remains available afterward.
+export const AUTO_RECHECKS = 10; // Up to ten automatic rechecks, then manual retry remains available.
 
 // Reports every check through onResult; stops at the first success, after AUTO_RECHECKS failed
 // re-checks, or when the returned stop() is called (a manual retry starts a new watch).

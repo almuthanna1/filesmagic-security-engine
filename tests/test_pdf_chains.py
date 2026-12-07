@@ -1,3 +1,5 @@
+# Test PDF action chains and their triggers using generated document fixtures.
+
 import pytest
 
 from app.engine.pdf_chains import COMPUTED, ChainScanError, scan

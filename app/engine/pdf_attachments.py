@@ -1,4 +1,4 @@
-"""What a PDF's attachments are, from their bytes (custom engine).
+"""Inspect PDF attachment bytes to distinguish verified passive content from unverified content.
 
 The PDF scanner and the reference YARA-X rule report any attachment (PDF_EMBEDDED_FILE,
 PDF_Embedded_File, LOW) and call one dangerous only by its declared name or MIME type, which the

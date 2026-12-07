@@ -1,3 +1,5 @@
+# Verify reproducible presentation metrics from controlled evaluation records.
+
 import pytest
 
 from evaluation import poster

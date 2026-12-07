@@ -1,3 +1,5 @@
+# Check that the capstone demonstration fixtures retain their expected verdicts.
+
 from evaluation import demo
 
 

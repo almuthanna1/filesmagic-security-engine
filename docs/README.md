@@ -7,8 +7,9 @@ not necessarily the current implementation or live service.
 
 | Topic | Document |
 | --- | --- |
+| Current implementation and integration limits | [Current implementation](current-implementation.md) |
 | Overall security architecture | [Security-first architecture](security-first-architecture.md) |
-| Technical implementation | [Custom detection rebuild guide](custom-detection-rebuild/capstone-technical-guide.md) |
+| Historical technical rebuild | [Custom detection rebuild guide](custom-detection-rebuild/capstone-technical-guide.md) |
 | Conversion integration | [Security integration contract v1](security-integration-v1.md) |
 | Integration validation | [Integration readiness report](security-integration-v1-readiness.md) |
 | Research methodology and evidence | [Capstone evidence package](capstone-evidence-package.md) |

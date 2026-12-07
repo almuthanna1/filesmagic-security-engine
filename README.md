@@ -92,7 +92,7 @@ the combined findings to `decide()`.
 | `pdf` | Inspects PDF structure and active content. |
 | `custom` | Examines PDF syntax and OOXML package structure independently. |
 | `pdf-chains` | Traces PDF action paths and their triggers. |
-| `pdf-integrity` | Checks PDF cross-reference and object integrity. |
+| `pdf-integrity` | Checks whether PDF page-content streams can be resolved and decoded within analysis limits. |
 | `vba-chains` | Traces possible or demonstrated paths from macro entry points. |
 | `ooxml-links` | Examines external Office relationships and how they are used. |
 | `word-fields` | Inspects Word field instructions, including nested fields. |

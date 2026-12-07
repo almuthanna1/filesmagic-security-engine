@@ -427,7 +427,7 @@ def test_strict_mode_refuses_to_scan_without_dropped_capabilities(monkeypatch, m
 # --------------------------------------------------------------------- capabilities, checked in the kernel (Phase C7C)
 
 
-# Runs in its own throwaway user + network namespace, never the runner's: it brings that
+# Runs in its own temporary user and network namespace, never the runner's: it brings that
 # namespace's lo up once (proving CAP_NET_ADMIN was really held), drops everything the way the
 # worker does, then tries every way back.
 CAP_PROBE = r"""import ctypes, errno, fcntl, json, socket, struct, subprocess, sys

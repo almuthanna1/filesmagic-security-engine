@@ -1,5 +1,10 @@
 # FilesMagic Security Integration Contract, v1
 
+> **Current implementation note:** The original integration context, deployment references and
+> examples below describe the contract's initial build. For the currently checked-in scanner
+> roster, upload limits and readiness fields, see [Current implementation](current-implementation.md).
+> Integrators must verify the actual deployed build rather than relying on historical values.
+
 **Status:** authoritative contract for the FilesMagic Conversion Engine ↔ Security Engine integration.
 Implemented on branch `feature/production-scan-integration-v1`. **Not deployed.** Production
 (`srv-db3r5cc9v7es73e57frg`, live `e6fdbd4`) is unchanged; see [Deployment prerequisites](#11-deployment-prerequisites).

@@ -1,3 +1,5 @@
+# Exercise evidence correlation, verdicts, and coverage handling using controlled fixtures.
+
 import asyncio
 
 import pytest

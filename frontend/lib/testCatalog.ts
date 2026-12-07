@@ -1,3 +1,4 @@
+// Catalog of controlled, generated test fixtures and their expected scan verdicts.
 export type Verdict = "SAFE" | "SUSPICIOUS" | "MALICIOUS" | "UNABLE_TO_SCAN";
 export type TestGroup = "Benign controls" | "Suspicious indicators" | "High-severity indicators" | "Parser failure";
 export type TestCase = {

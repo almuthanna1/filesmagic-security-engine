@@ -1,3 +1,4 @@
+// Catalog of external validation sources and their independent labels or expected indicators.
 export type ExternalLabel = "BENIGN" | "SUSPICIOUS FEATURE" | "MALWARE-LABELED";
 export type ExternalTarget = "SAFE" | "NON_SAFE";
 export type ExternalCase = {
